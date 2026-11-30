@@ -365,6 +365,48 @@ export function rgbToHex(rgb) {
     .join("");
 }
 
+// ColourField talks HSL; the border bag keeps RGB 0..1.
+export function rgbToHsl(rgb) {
+  const v = Array.isArray(rgb) ? rgb : [1, 1, 1];
+  const r = Math.min(Math.max(Number(v[0]) || 0, 0), 1);
+  const g = Math.min(Math.max(Number(v[1]) || 0, 0), 1);
+  const b = Math.min(Math.max(Number(v[2]) || 0, 0), 1);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return { hue: 0, saturation: 0, lightness: l * 100 };
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+  else if (max === g) h = ((b - r) / d + 2) / 6;
+  else h = ((r - g) / d + 4) / 6;
+  return { hue: h * 360, saturation: s * 100, lightness: l * 100 };
+}
+
+export function hslToRgb(hue, saturation, lightness) {
+  const h = (((Number(hue) || 0) % 360) + 360) % 360 / 360;
+  const s = Math.min(Math.max((Number(saturation) || 0) / 100, 0), 1);
+  const l = Math.min(Math.max((Number(lightness) || 0) / 100, 0), 1);
+  if (s === 0) return [l, l, l];
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const channel = (t) => {
+    let x = t;
+    if (x < 0) x += 1;
+    if (x > 1) x -= 1;
+    if (x < 1 / 6) return p + (q - p) * 6 * x;
+    if (x < 1 / 2) return q;
+    if (x < 2 / 3) return p + (q - p) * (2 / 3 - x) * 6;
+    return p;
+  };
+  return [channel(h + 1 / 3), channel(h), channel(h - 1 / 3)];
+}
+
+export function isBorderOffPatch(patch) {
+  return !!(patch && patch[K.on] === false && !(Number(patch[K.size]) > 0));
+}
+
 // ── Extension ──────────────────────────────────────────────────────────────
 export function activate(api) {
   const React = api.react;
@@ -478,7 +520,24 @@ export function activate(api) {
 
   function ColorRow({ label, keyName }) {
     const bag = useBag();
-    const hex = rgbToHex(readBag(bag, keyName));
+    const rgb = readBag(bag, keyName);
+    const ColourField = ui.ColourField;
+    if (ColourField) {
+      const hsl = rgbToHsl(rgb);
+      return h(ColourField, {
+        label,
+        hue: hsl.hue,
+        saturation: hsl.saturation,
+        lightness: hsl.lightness,
+        pick: { paramBag: { [K.on]: false } },
+        onChange: (c) => write({
+          [keyName]: hslToRgb(c.hue, c.saturation, c.lightness),
+        }),
+        onCommit: () => commit(label),
+      });
+    }
+
+    const hex = rgbToHex(rgb);
     const [picking, setPicking] = useState(false);
     useEffect(() => () => { if (picking) dev.setPickDrag?.(null); }, [picking]);
 
@@ -487,8 +546,8 @@ export function activate(api) {
       if (picking) { dev.setPickDrag(null); setPicking(false); return; }
       setPicking(true);
       dev.setPickDrag({
-        onDown: (rgb) => {
-          write({ [keyName]: [rgb[0], rgb[1], rgb[2]] });
+        onDown: (sample) => {
+          write({ [keyName]: [sample[0], sample[1], sample[2]] });
           commit(label);
           dev.setPickDrag(null);
           setPicking(false);
@@ -650,7 +709,10 @@ export function activate(api) {
   async function applyToSelection(ids, patch, label, onProgress) {
     const photos = new Map((useCatalogStore?.getState?.().photos || []).map((p) => [p.id, p]));
     const norm = api.develop?.normalizeParams;
+    const templates = loadTemplates();
+    const removing = isBorderOffPatch(patch);
     let done = 0;
+    let skipped = 0;
     const failed = [];
     for (const id of ids) {
       // A photo that isn't in the loaded list (another folder, a hidden stack
@@ -664,17 +726,23 @@ export function activate(api) {
       };
       try {
         const existing = await catalogApi.getEditState(id);
+        // No border = no action. Do not write an empty "Remove border" step.
+        if (removing && !borderInfo(bagAtCursor(existing), templates)) {
+          skipped++;
+          onProgress?.(done + failed.length + skipped);
+          continue;
+        }
         await catalogApi.putEditState(appendBorderStep(existing, id, patch, label, fresh));
         catalogApi.requestThumbnail?.(id);
-        setBorder(id, borderInfo(patch[K.size] > 0 ? patch : {}, loadTemplates()));
+        setBorder(id, borderInfo(patch[K.size] > 0 ? patch : {}, templates));
         done++;
       } catch (e) {
         console.warn(`[safelight-border] could not write photo ${id}:`, e);
         failed.push(id);
       }
-      onProgress?.(done + failed.length);
+      onProgress?.(done + failed.length + skipped);
     }
-    return { done, failed: failed.length };
+    return { done, failed: failed.length, skipped };
   }
 
   function findTemplate(name) {
@@ -763,18 +831,19 @@ export function activate(api) {
       }
       return;
     }
-    const report = (done, failed, what) => {
-      ctx.print(failed
-        ? `${what} ${done} of ${photos.length}. ${failed} could not be changed.`
-        : `${what} ${done} photo${done === 1 ? "" : "s"}.`);
+    const report = (done, failed, what, skipped = 0) => {
+      const parts = [`${what} ${done} photo${done === 1 ? "" : "s"}.`];
+      if (skipped) parts.push(`${skipped} already had no border.`);
+      if (failed) parts.push(`${failed} could not be changed.`);
+      ctx.print(parts.join(" "));
     };
     if (verb === "export") {
       await exportAfter(ctx, photos);
       return;
     }
     if (verb === "off" || verb === "remove") {
-      const { done, failed } = await applyToSelection(photos.map((p) => p.id), BORDER_OFF_PATCH, "Remove border");
-      report(done, failed, "Removed the border on");
+      const { done, failed, skipped } = await applyToSelection(photos.map((p) => p.id), BORDER_OFF_PATCH, "Remove border");
+      report(done, failed, "Removed the border on", skipped);
       if (doExport && done > 0 && !failed) await exportAfter(ctx, photos);
       return;
     }
@@ -798,8 +867,9 @@ export function activate(api) {
         ctx.print("border set needs size= (0 to 49). Example: border set size=3 color=#ffffff");
         return;
       }
-      const { done, failed } = await applyToSelection(photos.map((p) => p.id), borderPatchFromSettings(parsed.fields), "Border");
-      report(done, failed, parsed.fields.size > 0 ? "Set the border on" : "Removed the border on");
+      const patch = borderPatchFromSettings(parsed.fields);
+      const { done, failed, skipped } = await applyToSelection(photos.map((p) => p.id), patch, "Border");
+      report(done, failed, parsed.fields.size > 0 ? "Set the border on" : "Removed the border on", skipped);
       if (doExport && done > 0 && !failed) await exportAfter(ctx, photos);
       return;
     }
@@ -854,15 +924,20 @@ export function activate(api) {
     const withBorder = ids.filter((id) => map[id]);
     const names = Array.from(new Set(withBorder.map((id) => map[id].name || "Custom")));
 
-    const run = async (patch, label, verb) => {
-      if (!n || busy) return;
+    const run = async (targetIds, patch, label, verb) => {
+      const total = targetIds.length;
+      if (!total || busy) return;
       setBusy(true);
-      setStatus(`${verb} 0 / ${n}…`);
+      setStatus(`${verb} 0 / ${total}…`);
       try {
-        const { done, failed } = await applyToSelection(ids, patch, label, (d) => setStatus(`${verb} ${d} / ${n}…`));
-        setStatus(failed
-          ? `Done: ${done} of ${n} photos; ${failed} could not be changed (see the console).`
-          : `Done: ${done} photo${done === 1 ? "" : "s"}. Export as usual.`);
+        const { done, failed, skipped } = await applyToSelection(
+          targetIds, patch, label, (d) => setStatus(`${verb} ${d} / ${total}…`),
+        );
+        const bits = [`Done: ${done} photo${done === 1 ? "" : "s"}`];
+        if (skipped) bits.push(`${skipped} already had no border`);
+        if (failed) bits.push(`${failed} could not be changed (see the console)`);
+        else if (!skipped) bits.push("Export as usual");
+        setStatus(`${bits.join("; ")}.`);
       } catch (e) {
         console.warn("[safelight-border] library apply failed:", e);
         setStatus("Something went wrong; see the console.");
@@ -893,6 +968,7 @@ export function activate(api) {
         h("div", { style: hint }, "This Safelight version can't write borders from the Library. Open a photo in Develop to add one."));
     }
     const off = !n || busy || !pick;
+    const removeOff = !withBorder.length || busy;
     return h("div", { style: wrap },
       h("span", { style: { fontSize: 12 } }, "Templates"),
       h("div", { style: { display: "flex", flexWrap: "wrap", gap: 6 } },
@@ -902,12 +978,15 @@ export function activate(api) {
         }, t.id === defId ? `★ ${t.name}` : t.name))),
       h("div", { style: { display: "flex", flexWrap: "wrap", gap: 6, justifyContent: "flex-end" } },
         h("button", {
-          type: "button", style: btn(false, !n || busy), disabled: !n || busy,
-          onClick: () => run(BORDER_OFF_PATCH, "Remove border", "Removing"),
-        }, "Remove border"),
+          type: "button", style: btn(false, removeOff), disabled: removeOff,
+          title: withBorder.length
+            ? `Remove the border from the ${withBorder.length} selected photo${withBorder.length === 1 ? "" : "s"} that have one`
+            : "No border = no action",
+          onClick: () => run(withBorder, BORDER_OFF_PATCH, "Remove border", "Removing"),
+        }, withBorder.length ? `Remove border (${withBorder.length})` : "Remove border"),
         h("button", {
           type: "button", style: btn(true, off), disabled: off,
-          onClick: () => run(templateToPatch(pick), `Border template: ${pick.name}`, "Adding"),
+          onClick: () => run(ids, templateToPatch(pick), `Border template: ${pick.name}`, "Adding"),
         }, n ? `Apply to ${n} photo${n === 1 ? "" : "s"}` : "Select photos")),
       status ? h("div", { style: { fontSize: 11 } }, status) : null,
       n ? h("div", { style: { display: "flex", alignItems: "center", gap: 6, fontSize: 11 } },
@@ -918,11 +997,19 @@ export function activate(api) {
         : null,
       h("div", { style: hint },
         "Select photos in the grid, pick a template and click Apply. Each photo gets the border as an undoable step, and it goes along with every export. ",
-        "Fine-tune a single photo in Develop."));
+        "Remove border only touches photos that already have one. Fine-tune a single photo in Develop."));
   }
 
+  const useModuleId = (() => {
+    if (api.navigation && typeof api.navigation.useCurrent === "function") {
+      return () => api.navigation.useCurrent() || "develop";
+    }
+    if (useUIStore) return () => useUIStore((s) => s.activeModule) || "develop";
+    return () => "develop";
+  })();
+
   function BorderPanel() {
-    const module = useUIStore ? useUIStore((s) => s.activeModule) : "develop";
+    const module = useModuleId();
     if (module === "library") return h(LibraryPanel, null);
     return h(DevelopPanel, null);
   }
@@ -970,7 +1057,7 @@ export function activate(api) {
   // selection. The tooltip names the template.
   function ActiveDot() {
     const bag = useBag();
-    const module = useUIStore ? useUIStore((st) => st.activeModule) : "develop";
+    const module = useModuleId();
     const selected = useCatalogStore ? useCatalogStore((st) => st.selectedIds) : null;
     const map = useBorderMap ? useBorderMap((st) => st.map) : {};
     if (module === "library") {
@@ -1012,10 +1099,11 @@ export function activate(api) {
     component: BorderPanel,
     headerAccessory: ActiveDot,
     order: 80,
+    modules: ["develop", "library"],
     defaultDock: { module: "develop", direction: "right", order: 80 },
     onReset: resetAll,
     ownsBag: ALL_KEYS,
   });
 
-  console.log("[safelight-border] v2.8.2 loaded");
+  console.log("[safelight-border] v2.8.3 loaded");
 }

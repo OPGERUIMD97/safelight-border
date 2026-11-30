@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { borderLayout, mapPoint, lineBand, MODE_CONSTANT, MODE_WHOLE, hexToRgb, rgbToHex,
+         rgbToHsl, hslToRgb, isBorderOffPatch, BORDER_OFF_PATCH,
          FIT_STAGE_DEF, PAINT_STAGE_DEF, parseBorderSettings, borderPatchFromSettings } from "../dist/index.js";
 
 const near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) < e, `${a} != ${b}`);
@@ -64,6 +65,17 @@ const near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) < e, `${a} != ${b}`);
 assert.deepEqual(hexToRgb("#ffffff"), [1, 1, 1]);
 assert.equal(rgbToHex([1, 0, 0]), "#ff0000");
 assert.equal(rgbToHex(hexToRgb("#c15f3c")), "#c15f3c");
+{
+  const white = rgbToHsl([1, 1, 1]);
+  assert.equal(white.saturation, 0);
+  assert.ok(Math.abs(white.lightness - 100) < 0.01);
+  const red = hslToRgb(0, 100, 50);
+  assert.ok(Math.abs(red[0] - 1) < 0.01);
+  assert.ok(Math.abs(red[1]) < 0.01);
+  assert.ok(Math.abs(red[2]) < 0.01);
+  assert.equal(isBorderOffPatch(BORDER_OFF_PATCH), true);
+  assert.equal(isBorderOffPatch({ "safelight-border.fit.bSize": 3, "safelight-border.paint.bOn": true }), false);
+}
 
 // Stages stay out of the program at their defaults.
 assert.deepEqual(FIT_STAGE_DEF.dormantWhen, { bSize: 0 });
@@ -97,7 +109,7 @@ import { defaultTemplate } from "../dist/index.js";
 console.log("default template tests passed");
 
 // Library: a border step goes on top of the stored edit, cut at the cursor.
-import { appendBorderStep, BORDER_OFF_PATCH } from "../dist/index.js";
+import { appendBorderStep } from "../dist/index.js";
 {
   const fresh = () => ({ temperature: 5000, processVersion: 2 });
   const patch = templateToPatch(STARTER_TEMPLATES[0]);

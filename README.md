@@ -31,10 +31,10 @@ Dock the Border panel in the Library to put a border on many photos at once:
 
 1. Select photos in the grid.
 2. Pick a template chip (the default ★ is picked first).
-3. Click **Apply to N photos**. **Remove border** takes it off again.
+3. Click **Apply to N photos**. **Remove border** takes it off again, but only on photos that already have a border. Photos without one are left alone.
 4. Export as usual: each photo carries its own border.
 
-A green dot on the thumbnail marks every photo with a border (hover for the template), and the panel shows how many of the selected photos have one. Every photo gets one undoable step in its history. In the Library the panel only works on the selection, never on the photo that is open in Develop. Fine-tune a single photo in Develop.
+A green dot on the thumbnail marks every photo with a border (hover for the template), and the panel shows how many of the selected photos have one. Apply writes one undoable step per photo; Remove does that only for photos that have a border. In the Library the panel only works on the selection, never on the photo that is open in Develop. Fine-tune a single photo in Develop.
 
 ## Terminal
 
@@ -57,6 +57,10 @@ With the [Terminal](https://github.com/anthonyreimche/Terminal) extension on, `b
 - For mats, passe-partouts, frames and print layouts, use [Framing / Border](https://github.com/OPGERUIMD97/safelight-mat-frame). Its Border mode steps aside while this extension is active.
 
 ## Changelog
+
+### 2.8.3
+- Library **Remove border** only changes photos that already have a border. No border = no action (same for `border off` in the Terminal).
+- Panel is limited to Develop and the Library (`modules`), follows `api.navigation.useCurrent` when available, and uses `api.ui.ColourField` on Safelight 3.2.8+.
 
 ### 2.8.2
 - Exporting more than one photo from the terminal asks for a folder and writes every file into it. One photo still asks for a filename.
