@@ -58,6 +58,11 @@ With the [Terminal](https://github.com/anthonyreimche/Terminal) extension on, `b
 
 ## Changelog
 
+### 2.8.4
+- History shows a % on border size, frame line size and frame line offset. The stored values are unchanged.
+- Export reports photos whose original is missing, effects that do not fit the export size, and effects dropped because too many were on at once.
+- The Library thumbnail mark keeps its size (`fixed`).
+
 ### 2.8.3
 - Library **Remove border** only changes photos that already have a border. No border = no action (same for `border off` in the Terminal).
 - Panel is limited to Develop and the Library (`modules`), follows `api.navigation.useCurrent` when available, and uses `api.ui.ColourField` on Safelight 3.2.8+.

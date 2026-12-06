@@ -152,12 +152,12 @@ export const FIT_STAGE_DEF = {
   priority: 1,
   glsl: FIT_GLSL,
   uniforms: [
-    { key: "bSize", glslType: "float", default: 0, range: { min: 0, max: 49, step: 0.1 }, label: "Border size" },
+    { key: "bSize", glslType: "float", default: 0, range: { min: 0, max: 49, step: 0.1 }, label: "Border size", display: { unit: "%" } },
     { key: "bMode", glslType: "float", default: MODE_CONSTANT, range: { min: 0, max: 1, step: 1 }, label: "Aspect" },
     { key: "bOffX", glslType: "float", default: 0.5, range: { min: 0, max: 1, step: 0.01 }, label: "Horizontal offset" },
     { key: "bOffY", glslType: "float", default: 0.5, range: { min: 0, max: 1, step: 0.01 }, label: "Vertical offset" },
-    { key: "bLine", glslType: "float", default: 0, range: { min: 0, max: 100, step: 0.5 }, label: "Frame line size" },
-    { key: "bLineOff", glslType: "float", default: 50, range: { min: 0, max: 100, step: 0.5 }, label: "Frame line offset" },
+    { key: "bLine", glslType: "float", default: 0, range: { min: 0, max: 100, step: 0.5 }, label: "Frame line size", display: { unit: "%" } },
+    { key: "bLineOff", glslType: "float", default: 50, range: { min: 0, max: 100, step: 0.5 }, label: "Frame line offset", display: { unit: "%" } },
   ],
   produces: [
     { name: "slborder_photo", glslType: "float", producer: "bPhoto" },
@@ -791,6 +791,9 @@ export function activate(api) {
       const where = destDir && destDir.name ? ` in ${destDir.name}` : "";
       ctx.print(failed ? `Exported ${n}${where}. ${failed} could not be written.` : `Exported ${n} file${n === 1 ? "" : "s"}${where}.`);
       if (result?.withoutStages) ctx.print(`${result.withoutStages} file${result.withoutStages === 1 ? "" : "s"} went out without some stages.`);
+      if (result?.missing?.length) ctx.print(`Skipped, original file missing: ${result.missing.join(", ")}.`);
+      if (result?.withoutEffectsAtSize?.length) ctx.print(`Left out at this export size: ${result.withoutEffectsAtSize.join(", ")}.`);
+      if (result?.withoutEffectsTooMany?.length) ctx.print(`Left out because too many effects were on at once: ${result.withoutEffectsTooMany.join(", ")}.`);
       if (result?.stopped) ctx.print(String(result.stopped));
     } catch (e) {
       line?.done?.();
@@ -1078,7 +1081,7 @@ export function activate(api) {
     if (!info) return null;
     const title = info.name ? `Border: ${info.name}` : "Border";
     const dot = h("span", { style: { ...DOT_STYLE, width: 7, height: 7 } });
-    return comps.ThumbnailBadge ? h(comps.ThumbnailBadge, { title }, dot) : h("span", { title }, dot);
+    return comps.ThumbnailBadge ? h(comps.ThumbnailBadge, { title, fixed: true }, dot) : h("span", { title }, dot);
   }
   if (typeof api.registerThumbnailBadge === "function" && useBorderMap) {
     api.registerThumbnailBadge({ id: `${EXT}.badge`, component: GridBadge, order: 80 });
@@ -1105,5 +1108,5 @@ export function activate(api) {
     ownsBag: ALL_KEYS,
   });
 
-  console.log("[safelight-border] v2.8.3 loaded");
+  console.log("[safelight-border] v2.8.4 loaded");
 }
