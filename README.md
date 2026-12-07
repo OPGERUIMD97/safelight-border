@@ -58,6 +58,9 @@ With the [Terminal](https://github.com/anthonyreimche/Terminal) extension on, `b
 
 ## Changelog
 
+### 2.8.5
+- The green mark on Library and Filmstrip thumbnails is gone. The border itself shows on the thumbnail. The green dot in the panel header stays, including when the panel is collapsed.
+
 ### 2.8.4
 - History shows a % on border size, frame line size and frame line offset. The stored values are unchanged.
 - Export reports photos whose original is missing, effects that do not fit the export size, and effects dropped because too many were on at once.

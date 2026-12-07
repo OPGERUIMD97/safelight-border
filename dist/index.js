@@ -419,7 +419,7 @@ export function activate(api) {
   const useUIStore = api.stores?.useUIStore;
   const useCatalogStore = api.stores?.useCatalogStore;
   const catalogApi = api.catalog || {};
-  // Which photos carry a border, for the grid badge and the Library panel.
+  // Which photos carry a border, for the panel header and the Library panel.
   // Filled lazily from each photo's stored edit and kept fresh by its edit time.
   const createStore = api.stores?.create;
   const useBorderMap = typeof createStore === "function" ? createStore(() => ({ map: {} })) : null;
@@ -434,12 +434,6 @@ export function activate(api) {
     try {
       setBorder(id, borderInfo(bagAtCursor(await catalogApi.getEditState(id)), loadTemplates()));
     } catch (e) {}
-  }
-  function useBorderOf(id) {
-    const editedAt = typeof catalogApi.useEditedAt === "function" ? catalogApi.useEditedAt(id) : undefined;
-    const info = useBorderMap ? useBorderMap((st) => st.map[id]) : undefined;
-    useEffect(() => { void refreshBorder(id); }, [id, editedAt]);
-    return info;
   }
   // The photo open in Develop follows its live bag.
   useDevelopStore?.subscribe?.((st, prev) => {
@@ -1075,18 +1069,6 @@ export function activate(api) {
     return h(Dot, { title: info.name ? `Border on: ${info.name}` : "Border on" });
   }
 
-  // Grid and Filmstrip: a green dot on every photo that carries a border.
-  function GridBadge({ photo }) {
-    const info = useBorderOf(photo.id);
-    if (!info) return null;
-    const title = info.name ? `Border: ${info.name}` : "Border";
-    const dot = h("span", { style: { ...DOT_STYLE, width: 7, height: 7 } });
-    return comps.ThumbnailBadge ? h(comps.ThumbnailBadge, { title, fixed: true }, dot) : h("span", { title }, dot);
-  }
-  if (typeof api.registerThumbnailBadge === "function" && useBorderMap) {
-    api.registerThumbnailBadge({ id: `${EXT}.badge`, component: GridBadge, order: 80 });
-  }
-
   function resetAll() {
     const s = store();
     if (!s) return;
@@ -1108,5 +1090,5 @@ export function activate(api) {
     ownsBag: ALL_KEYS,
   });
 
-  console.log("[safelight-border] v2.8.4 loaded");
+  console.log("[safelight-border] v2.8.5 loaded");
 }
