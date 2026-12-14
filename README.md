@@ -34,7 +34,7 @@ Dock the Border panel in the Library to put a border on many photos at once:
 3. Click **Apply to N photos**. **Remove border** takes it off again, but only on photos that already have a border. Photos without one are left alone.
 4. Export as usual: each photo carries its own border.
 
-A green dot on the thumbnail marks every photo with a border (hover for the template), and the panel shows how many of the selected photos have one. Apply writes one undoable step per photo; Remove does that only for photos that have a border. In the Library the panel only works on the selection, never on the photo that is open in Develop. Fine-tune a single photo in Develop.
+The panel shows how many of the selected photos have a border. Apply writes one undoable step per photo; Remove does that only for photos that have a border. In the Library the panel only works on the selection, never on the photo that is open in Develop. Fine-tune a single photo in Develop.
 
 ## Terminal
 
@@ -57,6 +57,9 @@ With the [Terminal](https://github.com/anthonyreimche/Terminal) extension on, `b
 - For mats, passe-partouts, frames and print layouts, use [Framing / Border](https://github.com/OPGERUIMD97/safelight-mat-frame). Its Border mode steps aside while this extension is active.
 
 ## Changelog
+
+### 2.8.6
+- Drops the custom green panel-header dot. Safelight 3.2.11+ marks the panel from `ownsBag` / `dormantWhen` (#371).
 
 ### 2.8.5
 - The green mark on Library and Filmstrip thumbnails is gone. The border itself shows on the thumbnail. The green dot in the panel header stays, including when the panel is collapsed.

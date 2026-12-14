@@ -986,8 +986,7 @@ export function activate(api) {
           onClick: () => run(ids, templateToPatch(pick), `Border template: ${pick.name}`, "Adding"),
         }, n ? `Apply to ${n} photo${n === 1 ? "" : "s"}` : "Select photos")),
       status ? h("div", { style: { fontSize: 11 } }, status) : null,
-      n ? h("div", { style: { display: "flex", alignItems: "center", gap: 6, fontSize: 11 } },
-            withBorder.length ? h(Dot, null) : null,
+      n ? h("div", { style: { fontSize: 11 } },
             withBorder.length
               ? `${withBorder.length} of ${n} selected ${withBorder.length === 1 ? "has" : "have"} a border (${names.join(", ")})`
               : `None of the ${n} selected ${n === 1 ? "has" : "have"} a border`)
@@ -1041,34 +1040,6 @@ export function activate(api) {
         "The frame follows your crop, so pick 1:1 or 3:2 in Crop for that shape."));
   }
 
-  const DOT_STYLE = {
-    display: "inline-block", width: 8, height: 8, borderRadius: "50%",
-    background: "var(--color-success, #3fb950)", boxShadow: "0 0 0 1px rgba(0,0,0,0.35)",
-  };
-  function Dot({ title }) {
-    return h("span", { title, "aria-label": title, role: "img", style: DOT_STYLE });
-  }
-
-  // Green dot in the panel header while a border is on, so it shows when the
-  // panel is collapsed too. In Develop: the open photo; in the Library: the
-  // selection. The tooltip names the template.
-  function ActiveDot() {
-    const bag = useBag();
-    const module = useModuleId();
-    const selected = useCatalogStore ? useCatalogStore((st) => st.selectedIds) : null;
-    const map = useBorderMap ? useBorderMap((st) => st.map) : {};
-    if (module === "library") {
-      const ids = selected ? Array.from(selected) : [];
-      const on = ids.filter((id) => map[id]);
-      if (!on.length) return null;
-      const names = Array.from(new Set(on.map((id) => map[id].name || "Custom")));
-      return h(Dot, { title: `Border on ${on.length} of ${ids.length} selected: ${names.join(", ")}` });
-    }
-    const info = borderInfo(bag, loadTemplates());
-    if (!info) return null;
-    return h(Dot, { title: info.name ? `Border on: ${info.name}` : "Border on" });
-  }
-
   function resetAll() {
     const s = store();
     if (!s) return;
@@ -1078,11 +1049,11 @@ export function activate(api) {
     s.commitEdit?.("Reset Border");
   }
 
+  // Safelight 3.2.11+ draws the panel effect dot from ownsBag / dormantWhen (#371).
   api.registerPanel({
     id: PANEL_ID,
     title: "Border",
     component: BorderPanel,
-    headerAccessory: ActiveDot,
     order: 80,
     modules: ["develop", "library"],
     defaultDock: { module: "develop", direction: "right", order: 80 },
@@ -1090,5 +1061,5 @@ export function activate(api) {
     ownsBag: ALL_KEYS,
   });
 
-  console.log("[safelight-border] v2.8.5 loaded");
+  console.log("[safelight-border] v2.8.6 loaded");
 }
