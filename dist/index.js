@@ -1,4 +1,4 @@
-// Safelight Border v2.1.0
+// Safelight Border v2.9.0
 // A border around the photo, drawn inside the frame ("inside – fit"): the photo
 // is scaled into the frame and the space around it becomes the border, so the
 // photo keeps its size. Two processing stages, so the border shows in Develop,
@@ -419,6 +419,36 @@ export function activate(api) {
   const useUIStore = api.stores?.useUIStore;
   const useCatalogStore = api.stores?.useCatalogStore;
   const catalogApi = api.catalog || {};
+  function fillText(message, vars) {
+    let text = message;
+    if (message && typeof message === "object") {
+      const count = vars && vars.count;
+      text = count === 1 ? (message.one || message.other) : (message.other || message.one);
+    }
+    return String(text || "").replace(/\{([A-Za-z0-9_]+)\}/g, (all, key) => (
+      vars && vars[key] != null ? String(vars[key]) : all
+    ));
+  }
+  function i18nApi() {
+    try { return api.i18n || null; } catch { return null; }
+  }
+  function tr(message, vars) {
+    const i18n = i18nApi();
+    if (i18n && typeof i18n.t === "function") return i18n.t(message, vars);
+    if (message && typeof message === "object" && vars && typeof vars.count === "number") {
+      return fillText(vars.count === 1 ? (message.one || message.other) : (message.other || message.one), vars);
+    }
+    return fillText(message, vars);
+  }
+  function useTr() {
+    const i18n = i18nApi();
+    if (i18n && typeof i18n.useT === "function") return i18n.useT();
+    return tr;
+  }
+  function shownTemplateName(trFn, template) {
+    if (!template) return "";
+    return isBuiltInTemplate(template) ? trFn(template.name) : template.name;
+  }
   // Which photos carry a border, for the panel header and the Library panel.
   // Filled lazily from each photo's stored edit and kept fresh by its edit time.
   const createStore = api.stores?.create;
@@ -468,17 +498,18 @@ export function activate(api) {
   }
 
   function SliderRow({ label, keyName, min, max, step, def, suffix }) {
+    const tr = useTr();
     const bag = useBag();
     const value = Number(readBag(bag, keyName));
     if (comps.Slider) {
       return h(comps.Slider, {
-        label, value, min, max, step, defaultValue: def,
+        label: tr(label), value, min, max, step, defaultValue: def,
         onChange: (v) => write({ [keyName]: v }),
         onCommit: () => commit(label),
       });
     }
     return h("label", { style: { display: "block", fontSize: 12 } },
-      `${label}: ${value}${suffix || ""}`,
+      `${tr(label)}: ${value}${suffix || ""}`,
       h("input", {
         type: "range", min, max, step, value, style: { width: "100%" },
         onChange: (e) => write({ [keyName]: Number(e.target.value) }),
@@ -487,13 +518,15 @@ export function activate(api) {
   }
 
   function SelectRow({ label, value, options, onChange }) {
+    const tr = useTr();
+    const shown = options.map((o) => ({ ...o, label: tr(o.label) }));
     const row = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, minHeight: 26 };
     const control = ui.Select
-      ? h(ui.Select, { value, onChange, options, ariaLabel: label })
+      ? h(ui.Select, { value, onChange, options: shown, ariaLabel: tr(label) })
       : h("select", { value, onChange: (e) => onChange(e.target.value) },
-          options.map((o) => h("option", { key: o.value, value: o.value }, o.label)));
+          shown.map((o) => h("option", { key: o.value, value: o.value }, o.label)));
     return h("div", { style: row },
-      h("span", { style: { fontSize: 12, flex: "0 0 auto" } }, label),
+      h("span", { style: { fontSize: 12, flex: "0 0 auto" } }, tr(label)),
       h("div", { style: { flex: "0 1 60%" } }, control));
   }
 
@@ -513,13 +546,14 @@ export function activate(api) {
   }
 
   function ColorRow({ label, keyName }) {
+    const tr = useTr();
     const bag = useBag();
     const rgb = readBag(bag, keyName);
     const ColourField = ui.ColourField;
     if (ColourField) {
       const hsl = rgbToHsl(rgb);
       return h(ColourField, {
-        label,
+        label: tr(label),
         hue: hsl.hue,
         saturation: hsl.saturation,
         lightness: hsl.lightness,
@@ -561,20 +595,21 @@ export function activate(api) {
       color: picking ? "var(--color-on-accent, #fff)" : "inherit",
     };
     return h("div", { style: row },
-      h("span", { style: { fontSize: 12 } }, label),
+      h("span", { style: { fontSize: 12 } }, tr(label)),
       h("div", { style: { display: "flex", gap: 6, alignItems: "center" } },
         h("input", {
-          type: "color", value: hex, style: swatch, "aria-label": label,
+          type: "color", value: hex, style: swatch, "aria-label": tr(label),
           onChange: (e) => write({ [keyName]: hexToRgb(e.target.value) }),
           onBlur: () => commit(label),
         }),
         typeof dev.setPickDrag === "function"
-          ? h("button", { type: "button", style: btn, title: "Pick a colour from the photo", onClick: pick },
+          ? h("button", { type: "button", style: btn, title: tr("Pick a colour from the photo"), onClick: pick },
               comps.PickerIcon ? h(comps.PickerIcon, { size: 12 }) : "⌖")
           : null));
   }
 
   function TemplateRow() {
+    const tr = useTr();
     const bag = useBag();
     const [list, setList] = useState(loadTemplates);
     const [defId, setDefId] = useState(loadDefaultId);
@@ -625,45 +660,47 @@ export function activate(api) {
       list.map((t) => {
         const active = !!current && current.id === t.id;
         const isDef = t.id === defId;
+        const shown = shownTemplateName(tr, t);
         return h("button", {
           key: t.id, type: "button", style: chip(active), onClick: () => apply(t),
-          title: isDef ? `${t.name} (default)` : t.name, "aria-pressed": active,
-        }, isDef ? `★ ${t.name}` : t.name);
+          title: isDef ? tr("{name} (default)", { name: shown }) : shown, "aria-pressed": active,
+        }, isDef ? `★ ${shown}` : shown);
       }),
-      current ? null : h("span", { style: { ...chip(true), cursor: "default", opacity: 0.6 } }, "Custom"));
+      current ? null : h("span", { style: { ...chip(true), cursor: "default", opacity: 0.6 } }, tr("Custom")));
 
     const actions = naming
       ? h("div", { style: { display: "flex", gap: 6 } },
           h("input", {
-            autoFocus: true, value: name, placeholder: renaming ? "New name" : "Template name",
+            autoFocus: true, value: name, placeholder: renaming ? tr("New name") : tr("Template name"),
             onChange: (e) => setName(e.target.value),
             onKeyDown: (e) => { if (e.key === "Enter") saveNew(); if (e.key === "Escape") cancelName(); },
             style: { flex: 1, fontSize: 12, padding: "3px 6px", borderRadius: 4,
                      border: "1px solid var(--color-border)", background: "var(--color-surface-0)", color: "inherit" },
           }),
-          h("button", { type: "button", style: small, onClick: saveNew }, renaming ? "Rename" : "Save"),
-          h("button", { type: "button", style: small, onClick: cancelName }, "Cancel"))
+          h("button", { type: "button", style: small, onClick: saveNew }, renaming ? tr("Rename") : tr("Save")),
+          h("button", { type: "button", style: small, onClick: cancelName }, tr("Cancel")))
       : h("div", { style: { display: "flex", flexWrap: "wrap", gap: 6, justifyContent: "flex-end" } },
           borderOff && def
             ? h("button", { type: "button", style: { ...small, borderColor: "var(--color-accent)" },
-                onClick: () => apply(def), title: `Apply "${def.name}"` }, `Add border (★ ${def.name})`)
+                onClick: () => apply(def), title: tr("Apply \"{name}\"", { name: shownTemplateName(tr, def) }) },
+                tr("Add border (★ {name})", { name: shownTemplateName(tr, def) }))
             : null,
           current
             ? h("button", {
                 type: "button", style: small,
                 onClick: () => setDefault(current.id === defId ? "" : current.id),
-                title: current.id === defId ? "Remove the default mark" : `Use "${current.name}" as default`,
-              }, current.id === defId ? "★ Default" : "☆ Set as default")
+                title: current.id === defId ? tr("Remove the default mark") : tr("Use \"{name}\" as default", { name: shownTemplateName(tr, current) }),
+              }, current.id === defId ? tr("★ Default") : tr("☆ Set as default"))
             : null,
           current && !isBuiltInTemplate(current)
             ? h("button", {
-                type: "button", style: small, title: `Rename "${current.name}"`,
+                type: "button", style: small, title: tr("Rename \"{name}\"", { name: current.name }),
                 onClick: () => { setName(current.name); setRenaming(true); setNaming(true); },
-              }, "Rename")
+              }, tr("Rename"))
             : null,
-          h("button", { type: "button", style: small, onClick: () => { setName(""); setRenaming(false); setNaming(true); } }, "Save as template"),
+          h("button", { type: "button", style: small, onClick: () => { setName(""); setRenaming(false); setNaming(true); } }, tr("Save as template")),
           current
-            ? h("button", { type: "button", style: small, onClick: remove, title: `Delete "${current.name}"` }, "Delete")
+            ? h("button", { type: "button", style: small, onClick: remove, title: tr("Delete \"{name}\"", { name: shownTemplateName(tr, current) }) }, tr("Delete"))
             : null);
 
     const doReset = () => {
@@ -676,19 +713,19 @@ export function activate(api) {
       color: "var(--color-text-muted)", textDecoration: "underline",
     };
     const header = h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between" } },
-      h("span", { style: { fontSize: 12 } }, "Templates"),
+      h("span", { style: { fontSize: 12 } }, tr("Templates")),
       confirmReset ? null : h("button", {
         type: "button", style: linkBtn, onClick: () => setConfirmReset(true),
-        title: "Back to the built-in templates",
-      }, "Reset templates"));
+        title: tr("Back to the built-in templates"),
+      }, tr("Reset templates")));
     const confirmRow = confirmReset
       ? h("div", { style: { display: "flex", flexDirection: "column", gap: 6, padding: 6, borderRadius: 4,
                             border: "1px solid var(--color-border)" } },
           h("span", { style: { fontSize: 11 } },
-            "Back to the built-in templates? Your own templates and the default mark are removed. Borders on photos stay as they are."),
+            tr("Back to the built-in templates? Your own templates and the default mark are removed. Borders on photos stay as they are.")),
           h("div", { style: { display: "flex", gap: 6, justifyContent: "flex-end" } },
-            h("button", { type: "button", style: small, onClick: () => setConfirmReset(false) }, "Cancel"),
-            h("button", { type: "button", style: { ...small, borderColor: "var(--color-accent)" }, onClick: doReset }, "Reset")))
+            h("button", { type: "button", style: small, onClick: () => setConfirmReset(false) }, tr("Cancel")),
+            h("button", { type: "button", style: { ...small, borderColor: "var(--color-accent)" }, onClick: doReset }, tr("Reset"))))
       : null;
 
     return h("div", { style: { display: "flex", flexDirection: "column", gap: 6, marginBottom: 4 } },
@@ -905,6 +942,7 @@ export function activate(api) {
   }
 
   function LibraryPanel() {
+    const tr = useTr();
     const selected = useCatalogStore ? useCatalogStore((s) => s.selectedIds) : null;
     const ids = selected ? Array.from(selected) : [];
     const n = ids.length;
@@ -919,25 +957,29 @@ export function activate(api) {
     const key = ids.join("|");
     useEffect(() => { for (const id of ids) if (map[id] === undefined) void refreshBorder(id); }, [key]);
     const withBorder = ids.filter((id) => map[id]);
-    const names = Array.from(new Set(withBorder.map((id) => map[id].name || "Custom")));
+    const names = Array.from(new Set(withBorder.map((id) => {
+      const raw = map[id].name || "Custom";
+      const found = list.find((t) => t.name === raw);
+      return found ? shownTemplateName(tr, found) : (raw === "Custom" ? tr("Custom") : raw);
+    })));
 
     const run = async (targetIds, patch, label, verb) => {
       const total = targetIds.length;
       if (!total || busy) return;
       setBusy(true);
-      setStatus(`${verb} 0 / ${total}…`);
+      setStatus(tr("{verb} {done} / {total}…", { verb: tr(verb), done: 0, total }));
       try {
         const { done, failed, skipped } = await applyToSelection(
-          targetIds, patch, label, (d) => setStatus(`${verb} ${d} / ${total}…`),
+          targetIds, patch, label, (d) => setStatus(tr("{verb} {done} / {total}…", { verb: tr(verb), done: d, total })),
         );
-        const bits = [`Done: ${done} photo${done === 1 ? "" : "s"}`];
-        if (skipped) bits.push(`${skipped} already had no border`);
-        if (failed) bits.push(`${failed} could not be changed (see the console)`);
-        else if (!skipped) bits.push("Export as usual");
+        const bits = [tr("Done: {count} photos", { count: done })];
+        if (skipped) bits.push(tr("{count} already had no border", { count: skipped }));
+        if (failed) bits.push(tr("{count} could not be changed (see the console)", { count: failed }));
+        else if (!skipped) bits.push(tr("Export as usual"));
         setStatus(`${bits.join("; ")}.`);
       } catch (e) {
         console.warn("[safelight-border] library apply failed:", e);
-        setStatus("Something went wrong; see the console.");
+        setStatus(tr("Something went wrong; see the console."));
       } finally {
         setBusy(false);
       }
@@ -962,38 +1004,42 @@ export function activate(api) {
 
     if (!canWrite) {
       return h("div", { style: wrap },
-        h("div", { style: hint }, "This Safelight version can't write borders from the Library. Open a photo in Develop to add one."));
+        h("div", { style: hint }, tr("This Safelight version can't write borders from the Library. Open a photo in Develop to add one.")));
     }
     const off = !n || busy || !pick;
     const removeOff = !withBorder.length || busy;
     return h("div", { style: wrap },
-      h("span", { style: { fontSize: 12 } }, "Templates"),
+      h("span", { style: { fontSize: 12 } }, tr("Templates")),
       h("div", { style: { display: "flex", flexWrap: "wrap", gap: 6 } },
-        list.map((t) => h("button", {
-          key: t.id, type: "button", style: chip(t.id === pickId), onClick: () => setPickId(t.id),
-          "aria-pressed": t.id === pickId,
-        }, t.id === defId ? `★ ${t.name}` : t.name))),
+        list.map((t) => {
+          const shown = shownTemplateName(tr, t);
+          return h("button", {
+            key: t.id, type: "button", style: chip(t.id === pickId), onClick: () => setPickId(t.id),
+            "aria-pressed": t.id === pickId,
+          }, t.id === defId ? `★ ${shown}` : shown);
+        })),
       h("div", { style: { display: "flex", flexWrap: "wrap", gap: 6, justifyContent: "flex-end" } },
         h("button", {
           type: "button", style: btn(false, removeOff), disabled: removeOff,
           title: withBorder.length
-            ? `Remove the border from the ${withBorder.length} selected photo${withBorder.length === 1 ? "" : "s"} that have one`
-            : "No border = no action",
+            ? tr("Remove the border from the {count} selected photos that have one", { count: withBorder.length })
+            : tr("No border = no action"),
           onClick: () => run(withBorder, BORDER_OFF_PATCH, "Remove border", "Removing"),
-        }, withBorder.length ? `Remove border (${withBorder.length})` : "Remove border"),
+        }, withBorder.length ? tr("Remove border ({count})", { count: withBorder.length }) : tr("Remove border")),
         h("button", {
           type: "button", style: btn(true, off), disabled: off,
           onClick: () => run(ids, templateToPatch(pick), `Border template: ${pick.name}`, "Adding"),
-        }, n ? `Apply to ${n} photo${n === 1 ? "" : "s"}` : "Select photos")),
+        }, n ? tr("Apply to {count} photos", { count: n }) : tr("Select photos"))),
       status ? h("div", { style: { fontSize: 11 } }, status) : null,
       n ? h("div", { style: { fontSize: 11 } },
             withBorder.length
-              ? `${withBorder.length} of ${n} selected ${withBorder.length === 1 ? "has" : "have"} a border (${names.join(", ")})`
-              : `None of the ${n} selected ${n === 1 ? "has" : "have"} a border`)
+              ? tr("{bordered} of {count} selected photos have a border ({names})", { bordered: withBorder.length, count: n, names: names.join(", ") })
+              : tr("None of the {count} selected photos has a border", { count: n }))
         : null,
       h("div", { style: hint },
-        "Select photos in the grid, pick a template and click Apply. Each photo gets the border as an undoable step, and it goes along with every export. ",
-        "Remove border only touches photos that already have one. Fine-tune a single photo in Develop."));
+        tr("Select photos in the grid, pick a template and click Apply. Each photo gets the border as an undoable step, and it goes along with every export."),
+        " ",
+        tr("Remove border only touches photos that already have one. Fine-tune a single photo in Develop.")));
   }
 
   const useModuleId = (() => {
@@ -1011,6 +1057,7 @@ export function activate(api) {
   }
 
   function DevelopPanel() {
+    const tr = useTr();
     const bag = useBag();
     const mode = Number(readBag(bag, K.mode)) > 0.5 ? MODE_WHOLE : MODE_CONSTANT;
     const wrap = { display: "flex", flexDirection: "column", gap: 6, padding: "6px 10px 10px" };
@@ -1036,8 +1083,9 @@ export function activate(api) {
       h(ColorRow, { label: "Border colour", keyName: K.color }),
       h(ColorRow, { label: "Frame line colour", keyName: K.lineColor }),
       h("div", { style: hint },
-        "The border is drawn inside the frame: the photo is scaled down and keeps its size. ",
-        "The frame follows your crop, so pick 1:1 or 3:2 in Crop for that shape."));
+        tr("The border is drawn inside the frame: the photo is scaled down and keeps its size."),
+        " ",
+        tr("The frame follows your crop, so pick 1:1 or 3:2 in Crop for that shape.")));
   }
 
   function resetAll() {
@@ -1061,5 +1109,5 @@ export function activate(api) {
     ownsBag: ALL_KEYS,
   });
 
-  console.log("[safelight-border] v2.8.6 loaded");
+  console.log("[safelight-border] v2.9.0 loaded");
 }

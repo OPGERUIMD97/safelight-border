@@ -58,6 +58,9 @@ With the [Terminal](https://github.com/anthonyreimche/Terminal) extension on, `b
 
 ## Changelog
 
+### 2.9.0
+- The panel follows the Safelight language in French and German. English stays the source language, and older Safelight keeps showing English.
+
 ### 2.8.6
 - Drops the custom green panel-header dot. Safelight 3.2.11+ marks the panel from `ownsBag` / `dormantWhen` (#371).
 

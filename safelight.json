@@ -1,7 +1,7 @@
 {
   "id": "safelight-border",
   "name": "Border",
-  "version": "2.8.6",
+  "version": "2.9.0",
   "description": "A border around the photo in Develop, drawn inside the frame so the photo keeps its size. Visible in Develop, on thumbnails, in presets and in every export.",
   "author": "OPGERUIMD97",
   "main": "dist/index.js",
@@ -17,6 +17,9 @@
   "license": "MIT",
   "repository": "OPGERUIMD97/safelight-border",
   "minAppVersion": "3.2.6",
+  "languages": {
+    "available": ["fr", "de"]
+  },
   "commands": [
     {
       "name": "border",

@@ -1,0 +1,87 @@
+{
+  "Border": "Rahmen",
+  "A border around the photo in Develop, drawn inside the frame so the photo keeps its size. Visible in Develop, on thumbnails, in presets and in every export.": "Ein Rahmen um das Foto in Entwickeln, innerhalb des Bildes gezeichnet, damit das Foto seine Größe behält. Sichtbar in Entwickeln, auf Miniaturen, in Vorgaben und bei jedem Export.",
+  "Border size": "Rahmenbreite",
+  "Aspect": "Seitenverhältnis",
+  "Horizontal offset": "Horizontaler Versatz",
+  "Vertical offset": "Vertikaler Versatz",
+  "Frame line size": "Stärke der Rahmenlinie",
+  "Frame line offset": "Lage der Rahmenlinie",
+  "Border colour": "Rahmenfarbe",
+  "Frame line colour": "Farbe der Rahmenlinie",
+  "Center": "Mitte",
+  "Custom": "Benutzerdefiniert",
+  "Pick a colour from the photo": "Farbe aus dem Foto aufnehmen",
+  "Templates": "Vorlagen",
+  "{name} (default)": "{name} (Standard)",
+  "New name": "Neuer Name",
+  "Template name": "Vorlagenname",
+  "Rename": "Umbenennen",
+  "Save": "Speichern",
+  "Cancel": "Abbrechen",
+  "Apply \"{name}\"": "„{name}“ anwenden",
+  "Add border (★ {name})": "Rahmen hinzufügen (★ {name})",
+  "Remove the default mark": "Standardmarkierung entfernen",
+  "Use \"{name}\" as default": "„{name}“ als Standard verwenden",
+  "★ Default": "★ Standard",
+  "☆ Set as default": "☆ Als Standard setzen",
+  "Rename \"{name}\"": "„{name}“ umbenennen",
+  "Save as template": "Als Vorlage speichern",
+  "Delete \"{name}\"": "„{name}“ löschen",
+  "Delete": "Löschen",
+  "Back to the built-in templates": "Zurück zu den eingebauten Vorlagen",
+  "Reset templates": "Vorlagen zurücksetzen",
+  "Back to the built-in templates? Your own templates and the default mark are removed. Borders on photos stay as they are.": "Zurück zu den eingebauten Vorlagen? Eigene Vorlagen und die Standardmarkierung werden entfernt. Rahmen an Fotos bleiben unverändert.",
+  "Reset": "Zurücksetzen",
+  "White, thin": "Weiß, schmal",
+  "White, wide": "Weiß, breit",
+  "Black, thin": "Schwarz, schmal",
+  "White with black line": "Weiß mit schwarzer Linie",
+  "Whole photo, white": "Ganzes Foto, weiß",
+  "Constant border": "Gleichmäßiger Rahmen",
+  "Whole photo": "Ganzes Foto",
+  "Horizontal position": "Horizontale Position",
+  "Vertical position": "Vertikale Position",
+  "The border is drawn inside the frame: the photo is scaled down and keeps its size.": "Der Rahmen wird innerhalb des Bildes gezeichnet: Das Foto wird verkleinert und behält seine Größe.",
+  "The frame follows your crop, so pick 1:1 or 3:2 in Crop for that shape.": "Der Rahmen folgt Ihrem Zuschnitt. Wählen Sie 1:1 oder 3:2 unter Zuschnitt für diese Form.",
+  "Adding": "Wird hinzugefügt",
+  "Removing": "Wird entfernt",
+  "{verb} {done} / {total}…": "{verb} {done} / {total}…",
+  "Done: {count} photos": {
+    "one": "Fertig: {count} Foto",
+    "other": "Fertig: {count} Fotos"
+  },
+  "{count} already had no border": {
+    "one": "{count} hatte bereits keinen Rahmen",
+    "other": "{count} hatten bereits keinen Rahmen"
+  },
+  "{count} could not be changed (see the console)": {
+    "one": "{count} konnte nicht geändert werden (siehe Konsole)",
+    "other": "{count} konnten nicht geändert werden (siehe Konsole)"
+  },
+  "Export as usual": "Exportieren Sie wie gewohnt",
+  "Something went wrong; see the console.": "Etwas ist schiefgelaufen; siehe Konsole.",
+  "This Safelight version can't write borders from the Library. Open a photo in Develop to add one.": "Diese Safelight-Version kann Rahmen nicht aus der Bibliothek setzen. Öffnen Sie ein Foto in Entwickeln, um einen hinzuzufügen.",
+  "Remove the border from the {count} selected photos that have one": {
+    "one": "Den Rahmen vom ausgewählten Foto entfernen, das einen hat",
+    "other": "Den Rahmen von den {count} ausgewählten Fotos entfernen, die einen haben"
+  },
+  "No border = no action": "Kein Rahmen = keine Aktion",
+  "Remove border ({count})": "Rahmen entfernen ({count})",
+  "Remove border": "Rahmen entfernen",
+  "Apply to {count} photos": {
+    "one": "Auf {count} Foto anwenden",
+    "other": "Auf {count} Fotos anwenden"
+  },
+  "Select photos": "Fotos auswählen",
+  "{bordered} of {count} selected photos have a border ({names})": {
+    "one": "{bordered} von {count} ausgewählten Fotos hat einen Rahmen ({names})",
+    "other": "{bordered} von {count} ausgewählten Fotos haben einen Rahmen ({names})"
+  },
+  "None of the {count} selected photos has a border": {
+    "one": "Das ausgewählte Foto hat keinen Rahmen",
+    "other": "Keines der {count} ausgewählten Fotos hat einen Rahmen"
+  },
+  "Select photos in the grid, pick a template and click Apply. Each photo gets the border as an undoable step, and it goes along with every export.": "Wählen Sie Fotos im Raster, eine Vorlage und klicken Sie auf Anwenden. Jedes Foto erhält den Rahmen als rückgängig machbaren Schritt, und er geht bei jedem Export mit.",
+  "Remove border only touches photos that already have one. Fine-tune a single photo in Develop.": "Rahmen entfernen betrifft nur Fotos, die bereits einen haben. Ein einzelnes Foto passen Sie in Entwickeln an."
+}

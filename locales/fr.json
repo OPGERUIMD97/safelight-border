@@ -1,0 +1,87 @@
+{
+  "Border": "Bordure",
+  "A border around the photo in Develop, drawn inside the frame so the photo keeps its size. Visible in Develop, on thumbnails, in presets and in every export.": "Une bordure autour de la photo dans Développement, dessinée dans le cadre pour que la photo garde sa taille. Visible dans Développement, sur les vignettes, dans les préréglages et dans chaque export.",
+  "Border size": "Taille de la bordure",
+  "Aspect": "Format",
+  "Horizontal offset": "Décalage horizontal",
+  "Vertical offset": "Décalage vertical",
+  "Frame line size": "Épaisseur du filet",
+  "Frame line offset": "Position du filet",
+  "Border colour": "Couleur de la bordure",
+  "Frame line colour": "Couleur du filet",
+  "Center": "Centre",
+  "Custom": "Personnalisé",
+  "Pick a colour from the photo": "Prélever une couleur sur la photo",
+  "Templates": "Modèles",
+  "{name} (default)": "{name} (par défaut)",
+  "New name": "Nouveau nom",
+  "Template name": "Nom du modèle",
+  "Rename": "Renommer",
+  "Save": "Enregistrer",
+  "Cancel": "Annuler",
+  "Apply \"{name}\"": "Appliquer « {name} »",
+  "Add border (★ {name})": "Ajouter une bordure (★ {name})",
+  "Remove the default mark": "Retirer la marque par défaut",
+  "Use \"{name}\" as default": "Utiliser « {name} » par défaut",
+  "★ Default": "★ Par défaut",
+  "☆ Set as default": "☆ Définir par défaut",
+  "Rename \"{name}\"": "Renommer « {name} »",
+  "Save as template": "Enregistrer comme modèle",
+  "Delete \"{name}\"": "Supprimer « {name} »",
+  "Delete": "Supprimer",
+  "Back to the built-in templates": "Revenir aux modèles intégrés",
+  "Reset templates": "Réinitialiser les modèles",
+  "Back to the built-in templates? Your own templates and the default mark are removed. Borders on photos stay as they are.": "Revenir aux modèles intégrés ? Vos modèles et la marque par défaut seront supprimés. Les bordures déjà posées restent inchangées.",
+  "Reset": "Réinitialiser",
+  "White, thin": "Blanc, fin",
+  "White, wide": "Blanc, large",
+  "Black, thin": "Noir, fin",
+  "White with black line": "Blanc avec filet noir",
+  "Whole photo, white": "Photo entière, blanc",
+  "Constant border": "Bordure constante",
+  "Whole photo": "Photo entière",
+  "Horizontal position": "Position horizontale",
+  "Vertical position": "Position verticale",
+  "The border is drawn inside the frame: the photo is scaled down and keeps its size.": "La bordure est dessinée dans le cadre : la photo est réduite et garde sa taille.",
+  "The frame follows your crop, so pick 1:1 or 3:2 in Crop for that shape.": "Le cadre suit votre recadrage. Choisissez 1:1 ou 3:2 dans Recadrage pour cette forme.",
+  "Adding": "Ajout",
+  "Removing": "Retrait",
+  "{verb} {done} / {total}…": "{verb} {done} / {total}…",
+  "Done: {count} photos": {
+    "one": "Terminé : {count} photo",
+    "other": "Terminé : {count} photos"
+  },
+  "{count} already had no border": {
+    "one": "{count} n’avait déjà pas de bordure",
+    "other": "{count} n’avaient déjà pas de bordure"
+  },
+  "{count} could not be changed (see the console)": {
+    "one": "{count} n’a pas pu être modifiée (voir la console)",
+    "other": "{count} n’ont pas pu être modifiées (voir la console)"
+  },
+  "Export as usual": "Exportez comme d’habitude",
+  "Something went wrong; see the console.": "Un problème est survenu ; voir la console.",
+  "This Safelight version can't write borders from the Library. Open a photo in Develop to add one.": "Cette version de Safelight ne peut pas poser de bordure depuis la Bibliothèque. Ouvrez une photo dans Développement pour en ajouter une.",
+  "Remove the border from the {count} selected photos that have one": {
+    "one": "Retirer la bordure de la photo sélectionnée qui en a une",
+    "other": "Retirer la bordure des {count} photos sélectionnées qui en ont une"
+  },
+  "No border = no action": "Pas de bordure = aucune action",
+  "Remove border ({count})": "Retirer la bordure ({count})",
+  "Remove border": "Retirer la bordure",
+  "Apply to {count} photos": {
+    "one": "Appliquer à {count} photo",
+    "other": "Appliquer à {count} photos"
+  },
+  "Select photos": "Sélectionnez des photos",
+  "{bordered} of {count} selected photos have a border ({names})": {
+    "one": "{bordered} photo sélectionnée sur {count} a une bordure ({names})",
+    "other": "{bordered} photos sélectionnées sur {count} ont une bordure ({names})"
+  },
+  "None of the {count} selected photos has a border": {
+    "one": "La photo sélectionnée n’a pas de bordure",
+    "other": "Aucune des {count} photos sélectionnées n’a de bordure"
+  },
+  "Select photos in the grid, pick a template and click Apply. Each photo gets the border as an undoable step, and it goes along with every export.": "Sélectionnez des photos dans la grille, choisissez un modèle et cliquez sur Appliquer. Chaque photo reçoit la bordure comme une étape annulable, et elle part avec chaque export.",
+  "Remove border only touches photos that already have one. Fine-tune a single photo in Develop.": "Retirer la bordure ne touche que les photos qui en ont déjà une. Affinez une seule photo dans Développement."
+}
