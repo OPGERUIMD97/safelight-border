@@ -58,6 +58,9 @@ With the [Terminal](https://github.com/anthonyreimche/Terminal) extension on, `b
 
 ## Changelog
 
+### 2.9.1
+- Counts in the Library panel read correctly again for a single photo in English.
+
 ### 2.9.0
 - The panel follows the Safelight language in French and German. English stays the source language, and older Safelight keeps showing English.
 

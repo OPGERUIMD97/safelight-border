@@ -74,14 +74,14 @@
     "other": "Auf {count} Fotos anwenden"
   },
   "Select photos": "Fotos auswählen",
-  "{bordered} of {count} selected photos have a border ({names})": {
-    "one": "{bordered} von {count} ausgewählten Fotos hat einen Rahmen ({names})",
-    "other": "{bordered} von {count} ausgewählten Fotos haben einen Rahmen ({names})"
-  },
   "None of the {count} selected photos has a border": {
     "one": "Das ausgewählte Foto hat keinen Rahmen",
     "other": "Keines der {count} ausgewählten Fotos hat einen Rahmen"
   },
   "Select photos in the grid, pick a template and click Apply. Each photo gets the border as an undoable step, and it goes along with every export.": "Wählen Sie Fotos im Raster, eine Vorlage und klicken Sie auf Anwenden. Jedes Foto erhält den Rahmen als rückgängig machbaren Schritt, und er geht bei jedem Export mit.",
-  "Remove border only touches photos that already have one. Fine-tune a single photo in Develop.": "Rahmen entfernen betrifft nur Fotos, die bereits einen haben. Ein einzelnes Foto passen Sie in Entwickeln an."
+  "Remove border only touches photos that already have one. Fine-tune a single photo in Develop.": "Rahmen entfernen betrifft nur Fotos, die bereits einen haben. Ein einzelnes Foto passen Sie in Entwickeln an.",
+  "{count} of {total} selected photos have a border ({names})": {
+    "one": "{count} von {total} ausgewählten Fotos hat einen Rahmen ({names})",
+    "other": "{count} von {total} ausgewählten Fotos haben einen Rahmen ({names})"
+  }
 }

@@ -74,14 +74,14 @@
     "other": "Appliquer à {count} photos"
   },
   "Select photos": "Sélectionnez des photos",
-  "{bordered} of {count} selected photos have a border ({names})": {
-    "one": "{bordered} photo sélectionnée sur {count} a une bordure ({names})",
-    "other": "{bordered} photos sélectionnées sur {count} ont une bordure ({names})"
-  },
   "None of the {count} selected photos has a border": {
     "one": "La photo sélectionnée n’a pas de bordure",
     "other": "Aucune des {count} photos sélectionnées n’a de bordure"
   },
   "Select photos in the grid, pick a template and click Apply. Each photo gets the border as an undoable step, and it goes along with every export.": "Sélectionnez des photos dans la grille, choisissez un modèle et cliquez sur Appliquer. Chaque photo reçoit la bordure comme une étape annulable, et elle part avec chaque export.",
-  "Remove border only touches photos that already have one. Fine-tune a single photo in Develop.": "Retirer la bordure ne touche que les photos qui en ont déjà une. Affinez une seule photo dans Développement."
+  "Remove border only touches photos that already have one. Fine-tune a single photo in Develop.": "Retirer la bordure ne touche que les photos qui en ont déjà une. Affinez une seule photo dans Développement.",
+  "{count} of {total} selected photos have a border ({names})": {
+    "one": "{count} photo sur {total} a une bordure ({names})",
+    "other": "{count} photos sur {total} ont une bordure ({names})"
+  }
 }

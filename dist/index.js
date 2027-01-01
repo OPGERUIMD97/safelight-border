@@ -1,4 +1,4 @@
-// Safelight Border v2.9.0
+// Safelight Border v2.9.1
 // A border around the photo, drawn inside the frame ("inside – fit"): the photo
 // is scaled into the frame and the space around it becomes the border, so the
 // photo keeps its size. Two processing stages, so the border shows in Develop,
@@ -419,12 +419,15 @@ export function activate(api) {
   const useUIStore = api.stores?.useUIStore;
   const useCatalogStore = api.stores?.useCatalogStore;
   const catalogApi = api.catalog || {};
+  const EN_ONE = {
+    "Done: {count} photos": "Done: {count} photo",
+    "Remove the border from the {count} selected photos that have one": "Remove the border from the {count} selected photo that has one",
+    "Apply to {count} photos": "Apply to {count} photo",
+    "{count} of {total} selected photos have a border ({names})": "{count} of {total} selected has a border ({names})",
+    "None of the {count} selected photos has a border": "The selected photo has no border",
+  };
   function fillText(message, vars) {
-    let text = message;
-    if (message && typeof message === "object") {
-      const count = vars && vars.count;
-      text = count === 1 ? (message.one || message.other) : (message.other || message.one);
-    }
+    const text = vars && vars.count === 1 && EN_ONE[message] ? EN_ONE[message] : message;
     return String(text || "").replace(/\{([A-Za-z0-9_]+)\}/g, (all, key) => (
       vars && vars[key] != null ? String(vars[key]) : all
     ));
@@ -432,18 +435,22 @@ export function activate(api) {
   function i18nApi() {
     try { return api.i18n || null; } catch { return null; }
   }
-  function tr(message, vars) {
-    const i18n = i18nApi();
-    if (i18n && typeof i18n.t === "function") return i18n.t(message, vars);
-    if (message && typeof message === "object" && vars && typeof vars.count === "number") {
-      return fillText(vars.count === 1 ? (message.one || message.other) : (message.other || message.one), vars);
-    }
-    return fillText(message, vars);
+  function withEnglish(translate) {
+    return (message, vars) => {
+      const out = translate ? translate(message, vars) : null;
+      if (out == null || (EN_ONE[message] && out === String(message).replace(/\{([A-Za-z0-9_]+)\}/g, (all, key) => (
+        vars && vars[key] != null ? String(vars[key]) : all)))) return fillText(message, vars);
+      return out;
+    };
   }
+  const i18nHost = i18nApi();
+  const tr = withEnglish(i18nHost && typeof i18nHost.t === "function" ? i18nHost.t : null);
+  const wrapped = new WeakMap();
   function useTr() {
-    const i18n = i18nApi();
-    if (i18n && typeof i18n.useT === "function") return i18n.useT();
-    return tr;
+    if (!i18nHost || typeof i18nHost.useT !== "function") return tr;
+    const host = i18nHost.useT();
+    if (!wrapped.has(host)) wrapped.set(host, withEnglish(host));
+    return wrapped.get(host);
   }
   function shownTemplateName(trFn, template) {
     if (!template) return "";
@@ -1033,7 +1040,7 @@ export function activate(api) {
       status ? h("div", { style: { fontSize: 11 } }, status) : null,
       n ? h("div", { style: { fontSize: 11 } },
             withBorder.length
-              ? tr("{bordered} of {count} selected photos have a border ({names})", { bordered: withBorder.length, count: n, names: names.join(", ") })
+              ? tr("{count} of {total} selected photos have a border ({names})", { count: withBorder.length, total: n, names: names.join(", ") })
               : tr("None of the {count} selected photos has a border", { count: n }))
         : null,
       h("div", { style: hint },
@@ -1109,5 +1116,5 @@ export function activate(api) {
     ownsBag: ALL_KEYS,
   });
 
-  console.log("[safelight-border] v2.9.0 loaded");
+  console.log("[safelight-border] v2.9.1 loaded");
 }
